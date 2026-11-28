@@ -52,9 +52,9 @@
             class="bgm-btn"
             id="bgmToggle"
             type="button"
-            aria-label="Play background music"
+            aria-label="Mute background music"
             aria-pressed="false"
-            title="Play Chill Lo-Fi Backsound"
+            title="Mute background music"
           >
             <svg class="bgm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -64,35 +64,6 @@
             <span class="bgm-label">Music</span>
             <span class="bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
           </button>
-          <button
-            class="bgm-vol-trigger"
-            id="bgmVolTrigger"
-            type="button"
-            aria-label="Music volume settings"
-            aria-expanded="false"
-            aria-controls="bgmPopover"
-            title="Adjust music volume"
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <div class="bgm-popover" id="bgmPopover" role="dialog" aria-label="Background music volume" hidden>
-            <div class="bgm-popover-head">
-              <span>Chill Lo-Fi BGM</span>
-              <span class="bgm-vol-value" id="bgmVolValue">18%</span>
-            </div>
-            <input
-              type="range"
-              id="bgmVolume"
-              class="bgm-range"
-              min="0"
-              max="100"
-              step="2"
-              value="18"
-              aria-label="Background music volume"
-            />
-          </div>
           <audio id="siteBgm" loop preload="metadata" aria-hidden="true">
             <source src="assets/audio/urbaniac-lofi-bgm.ogg" type="audio/ogg">
             <source src="assets/audio/urbaniac-lofi-bgm.mp3" type="audio/mpeg">
@@ -378,7 +349,7 @@
         </div>
 
         <div class="showcase-frame">
-          <video class="showcase-video" src="assets/activity-preview.mp4#t=2.5" width="1280" height="720" controls muted loop playsinline preload="metadata" aria-label="Urbaniac Discord Activity gameplay showcase video">
+          <video class="showcase-video" id="showcaseVideo" src="assets/activity-preview.mp4" width="1280" height="720" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Urbaniac Discord Activity gameplay showcase video">
           </video>
         </div>
 

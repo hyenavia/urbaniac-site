@@ -309,10 +309,6 @@ function renderPreview(previewKey, animate) {
 if (menuButton && nav) {
   menuButton.addEventListener("click", () => {
     const nextOpen = !nav.classList.contains("open");
-    if (nextOpen && bgmPopover && !bgmPopover.hidden && bgmVolTrigger) {
-      bgmPopover.hidden = true;
-      bgmVolTrigger.setAttribute("aria-expanded", "false");
-    }
     setMenuOpen(nextOpen, { focusFirstLink: nextOpen });
   });
 
@@ -415,38 +411,20 @@ if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());
 }
 
-// Background music player (Chill Lo-Fi Urban)
+// Background music player (Chill Lo-Fi Urban, smooth low-volume auto-play + mute toggle)
 const bgmAudio = document.getElementById("siteBgm");
 const bgmControl = document.getElementById("bgmControl");
 const bgmToggle = document.getElementById("bgmToggle");
-const bgmVolTrigger = document.getElementById("bgmVolTrigger");
-const bgmPopover = document.getElementById("bgmPopover");
-const bgmVolume = document.getElementById("bgmVolume");
-const bgmVolValue = document.getElementById("bgmVolValue");
 
-if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
-  const BGM_VOL_KEY = "urbaniac_landing_bgm_vol";
+if (bgmAudio && bgmToggle) {
   const BGM_ON_KEY = "urbaniac_landing_bgm_on";
-  const DEFAULT_BGM_VOL = 0.18;
+  const TARGET_BGM_VOL = 0.18;
 
   let fadeRaf = 0;
 
-  const readSavedVol = () => {
-    try {
-      const raw = localStorage.getItem(BGM_VOL_KEY);
-      if (raw === null) return DEFAULT_BGM_VOL;
-      const val = Number(raw);
-      return Number.isFinite(val) ? Math.min(1, Math.max(0, val)) : DEFAULT_BGM_VOL;
-    } catch {
-      return DEFAULT_BGM_VOL;
-    }
-  };
-
   const readSavedEnabled = () => {
     try {
-      const raw = localStorage.getItem(BGM_ON_KEY);
-      // Auto-enabled by default unless the visitor explicitly muted it.
-      return raw !== "false";
+      return localStorage.getItem(BGM_ON_KEY) !== "false";
     } catch {
       return true;
     }
@@ -464,19 +442,6 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
     );
   };
 
-  const applyVolume = (ratio, persist = true) => {
-    const clamped = Math.min(1, Math.max(0, ratio));
-    const pct = Math.round(clamped * 100);
-    bgmAudio.volume = clamped;
-    bgmVolume.value = String(pct);
-    bgmVolValue.textContent = `${pct}%`;
-    if (persist) {
-      try {
-        localStorage.setItem(BGM_VOL_KEY, String(clamped));
-      } catch {}
-    }
-  };
-
   const fadeVolume = (fromRatio, toRatio, durationMs, onDone) => {
     cancelAnimationFrame(fadeRaf);
     if (prefersReducedMotion.matches || durationMs <= 0) {
@@ -487,7 +452,6 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
     const start = performance.now();
     const step = now => {
       const t = Math.min(1, (now - start) / durationMs);
-      // Smooth ease-out curve so volume swells gently
       const eased = 1 - Math.pow(1 - t, 3);
       bgmAudio.volume = Math.min(1, Math.max(0, fromRatio + (toRatio - fromRatio) * eased));
       if (t < 1) {
@@ -499,37 +463,26 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
     fadeRaf = requestAnimationFrame(step);
   };
 
-  const setPopoverOpen = open => {
-    if (!bgmPopover || !bgmVolTrigger) return;
-    bgmPopover.hidden = !open;
-    bgmVolTrigger.setAttribute("aria-expanded", String(open));
-  };
-
   const startMusic = (fadeMs = 1200) => {
-    let targetVol = Number(bgmVolume.value) / 100;
-    if (!Number.isFinite(targetVol) || targetVol <= 0) {
-      targetVol = DEFAULT_BGM_VOL;
-      applyVolume(targetVol);
-    }
     bgmAudio.volume = 0;
     const playPromise = bgmAudio.play();
     if (playPromise && typeof playPromise.then === "function") {
       return playPromise
         .then(() => {
           syncUi(true);
-          fadeVolume(0, targetVol, fadeMs);
+          fadeVolume(0, TARGET_BGM_VOL, fadeMs);
           try { localStorage.setItem(BGM_ON_KEY, "true"); } catch {}
           return true;
         })
         .catch(() => {
-          bgmAudio.volume = targetVol;
+          bgmAudio.volume = TARGET_BGM_VOL;
           syncUi(false);
           return false;
         });
     }
     syncUi(!bgmAudio.paused);
     if (!bgmAudio.paused) {
-      fadeVolume(0, targetVol, fadeMs);
+      fadeVolume(0, TARGET_BGM_VOL, fadeMs);
     }
     return Promise.resolve(!bgmAudio.paused);
   };
@@ -540,18 +493,16 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
     syncUi(false);
     fadeVolume(currentVol, 0, 220, () => {
       bgmAudio.pause();
-      bgmAudio.volume = Number(bgmVolume.value) / 100;
+      bgmAudio.volume = TARGET_BGM_VOL;
     });
   };
 
   bgmAudio.addEventListener("play", () => syncUi(true));
   bgmAudio.addEventListener("pause", () => syncUi(false));
 
-  applyVolume(readSavedVol(), false);
+  bgmAudio.volume = TARGET_BGM_VOL;
   syncUi(false);
 
-  // Auto-start if enabled: try immediately, and if browser blocks autoplay,
-  // smoothly fade in on the visitor's first interaction anywhere on the page.
   if (readSavedEnabled()) {
     const unlockAutoplay = event => {
       if (event && bgmControl && bgmControl.contains(event.target)) {
@@ -579,39 +530,17 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
       muteMusic();
     }
   });
+}
 
-  bgmVolume.addEventListener("input", () => {
-    cancelAnimationFrame(fadeRaf);
-    const ratio = Number(bgmVolume.value) / 100;
-    applyVolume(ratio);
-    if (ratio > 0 && bgmAudio.paused) {
-      startMusic(400);
-    } else if (ratio === 0 && !bgmAudio.paused) {
-      muteMusic();
-    }
-  });
-
-  if (bgmVolTrigger && bgmPopover) {
-    bgmVolTrigger.addEventListener("click", () => {
-      const nextOpen = bgmPopover.hidden;
-      if (nextOpen && nav && nav.classList.contains("open")) {
-        setMenuOpen(false);
-      }
-      setPopoverOpen(nextOpen);
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !bgmPopover.hidden) {
-        setPopoverOpen(false);
-        bgmVolTrigger.focus();
-      }
-    });
-
-    document.addEventListener("click", event => {
-      if (!bgmPopover.hidden && bgmControl && !bgmControl.contains(event.target)) {
-        setPopoverOpen(false);
-      }
-    });
+// Showcase video autoplay (paused if user prefers reduced motion)
+const showcaseVideo = document.getElementById("showcaseVideo");
+if (showcaseVideo) {
+  if (prefersReducedMotion.matches) {
+    showcaseVideo.removeAttribute("autoplay");
+    showcaseVideo.pause();
+  } else if (showcaseVideo.paused) {
+    const p = showcaseVideo.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
   }
 }
 

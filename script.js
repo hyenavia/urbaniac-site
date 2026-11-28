@@ -427,23 +427,28 @@ const bgmVolValue = document.getElementById("bgmVolValue");
 if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
   const BGM_VOL_KEY = "urbaniac_landing_bgm_vol";
   const BGM_ON_KEY = "urbaniac_landing_bgm_on";
+  const DEFAULT_BGM_VOL = 0.18;
+
+  let fadeRaf = 0;
 
   const readSavedVol = () => {
     try {
       const raw = localStorage.getItem(BGM_VOL_KEY);
-      if (raw === null) return 0.35;
+      if (raw === null) return DEFAULT_BGM_VOL;
       const val = Number(raw);
-      return Number.isFinite(val) ? Math.min(1, Math.max(0, val)) : 0.35;
+      return Number.isFinite(val) ? Math.min(1, Math.max(0, val)) : DEFAULT_BGM_VOL;
     } catch {
-      return 0.35;
+      return DEFAULT_BGM_VOL;
     }
   };
 
   const readSavedEnabled = () => {
     try {
-      return localStorage.getItem(BGM_ON_KEY) === "true";
+      const raw = localStorage.getItem(BGM_ON_KEY);
+      // Auto-enabled by default unless the visitor explicitly muted it.
+      return raw !== "false";
     } catch {
-      return false;
+      return true;
     }
   };
 
@@ -451,19 +456,47 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
     bgmToggle.setAttribute("aria-pressed", String(isPlaying));
     bgmToggle.setAttribute(
       "aria-label",
-      isPlaying ? "Pause background music" : "Play background music"
+      isPlaying ? "Mute background music" : "Unmute background music"
+    );
+    bgmToggle.setAttribute(
+      "title",
+      isPlaying ? "Mute background music" : "Unmute background music"
     );
   };
 
-  const applyVolume = ratio => {
+  const applyVolume = (ratio, persist = true) => {
     const clamped = Math.min(1, Math.max(0, ratio));
     const pct = Math.round(clamped * 100);
     bgmAudio.volume = clamped;
     bgmVolume.value = String(pct);
     bgmVolValue.textContent = `${pct}%`;
-    try {
-      localStorage.setItem(BGM_VOL_KEY, String(clamped));
-    } catch {}
+    if (persist) {
+      try {
+        localStorage.setItem(BGM_VOL_KEY, String(clamped));
+      } catch {}
+    }
+  };
+
+  const fadeVolume = (fromRatio, toRatio, durationMs, onDone) => {
+    cancelAnimationFrame(fadeRaf);
+    if (prefersReducedMotion.matches || durationMs <= 0) {
+      bgmAudio.volume = toRatio;
+      if (onDone) onDone();
+      return;
+    }
+    const start = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - start) / durationMs);
+      // Smooth ease-out curve so volume swells gently
+      const eased = 1 - Math.pow(1 - t, 3);
+      bgmAudio.volume = Math.min(1, Math.max(0, fromRatio + (toRatio - fromRatio) * eased));
+      if (t < 1) {
+        fadeRaf = requestAnimationFrame(step);
+      } else if (onDone) {
+        onDone();
+      }
+    };
+    fadeRaf = requestAnimationFrame(step);
   };
 
   const setPopoverOpen = open => {
@@ -472,61 +505,89 @@ if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
     bgmVolTrigger.setAttribute("aria-expanded", String(open));
   };
 
-  const startMusic = () => {
-    if (bgmAudio.volume <= 0) {
-      applyVolume(0.35);
+  const startMusic = (fadeMs = 1200) => {
+    let targetVol = Number(bgmVolume.value) / 100;
+    if (!Number.isFinite(targetVol) || targetVol <= 0) {
+      targetVol = DEFAULT_BGM_VOL;
+      applyVolume(targetVol);
     }
+    bgmAudio.volume = 0;
     const playPromise = bgmAudio.play();
     if (playPromise && typeof playPromise.then === "function") {
-      playPromise
+      return playPromise
         .then(() => {
           syncUi(true);
+          fadeVolume(0, targetVol, fadeMs);
           try { localStorage.setItem(BGM_ON_KEY, "true"); } catch {}
+          return true;
         })
-        .catch(() => syncUi(false));
-    } else {
-      syncUi(!bgmAudio.paused);
+        .catch(() => {
+          bgmAudio.volume = targetVol;
+          syncUi(false);
+          return false;
+        });
     }
+    syncUi(!bgmAudio.paused);
+    if (!bgmAudio.paused) {
+      fadeVolume(0, targetVol, fadeMs);
+    }
+    return Promise.resolve(!bgmAudio.paused);
+  };
+
+  const muteMusic = () => {
+    try { localStorage.setItem(BGM_ON_KEY, "false"); } catch {}
+    const currentVol = bgmAudio.volume;
+    syncUi(false);
+    fadeVolume(currentVol, 0, 220, () => {
+      bgmAudio.pause();
+      bgmAudio.volume = Number(bgmVolume.value) / 100;
+    });
   };
 
   bgmAudio.addEventListener("play", () => syncUi(true));
   bgmAudio.addEventListener("pause", () => syncUi(false));
 
-  applyVolume(readSavedVol());
+  applyVolume(readSavedVol(), false);
   syncUi(false);
 
-  // If visitor previously opted in to music, resume smoothly on first interaction.
+  // Auto-start if enabled: try immediately, and if browser blocks autoplay,
+  // smoothly fade in on the visitor's first interaction anywhere on the page.
   if (readSavedEnabled()) {
-    const resumeOnce = () => {
-      if (readSavedEnabled() && bgmAudio.paused) {
-        startMusic();
+    const unlockAutoplay = event => {
+      if (event && bgmControl && bgmControl.contains(event.target)) {
+        return;
       }
-      document.removeEventListener("pointerdown", resumeOnce);
-      document.removeEventListener("keydown", resumeOnce);
+      document.removeEventListener("pointerdown", unlockAutoplay);
+      document.removeEventListener("keydown", unlockAutoplay);
+      if (readSavedEnabled() && bgmAudio.paused) {
+        startMusic(1200);
+      }
     };
-    document.addEventListener("pointerdown", resumeOnce, { passive: true });
-    document.addEventListener("keydown", resumeOnce, { passive: true });
+
+    startMusic(1200).then(started => {
+      if (!started && readSavedEnabled()) {
+        document.addEventListener("pointerdown", unlockAutoplay, { passive: true });
+        document.addEventListener("keydown", unlockAutoplay, { passive: true });
+      }
+    });
   }
 
   bgmToggle.addEventListener("click", () => {
     if (bgmAudio.paused) {
-      startMusic();
+      startMusic(700);
     } else {
-      bgmAudio.pause();
-      syncUi(false);
-      try { localStorage.setItem(BGM_ON_KEY, "false"); } catch {}
+      muteMusic();
     }
   });
 
   bgmVolume.addEventListener("input", () => {
+    cancelAnimationFrame(fadeRaf);
     const ratio = Number(bgmVolume.value) / 100;
     applyVolume(ratio);
     if (ratio > 0 && bgmAudio.paused) {
-      startMusic();
+      startMusic(400);
     } else if (ratio === 0 && !bgmAudio.paused) {
-      bgmAudio.pause();
-      syncUi(false);
-      try { localStorage.setItem(BGM_ON_KEY, "false"); } catch {}
+      muteMusic();
     }
   });
 

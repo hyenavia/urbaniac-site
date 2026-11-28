@@ -80,7 +80,7 @@
           <div class="bgm-popover" id="bgmPopover" role="dialog" aria-label="Background music volume" hidden>
             <div class="bgm-popover-head">
               <span>Chill Lo-Fi BGM</span>
-              <span class="bgm-vol-value" id="bgmVolValue">35%</span>
+              <span class="bgm-vol-value" id="bgmVolValue">18%</span>
             </div>
             <input
               type="range"
@@ -88,12 +88,12 @@
               class="bgm-range"
               min="0"
               max="100"
-              step="5"
-              value="35"
+              step="2"
+              value="18"
               aria-label="Background music volume"
             />
           </div>
-          <audio id="siteBgm" loop preload="none" aria-hidden="true">
+          <audio id="siteBgm" loop preload="metadata" aria-hidden="true">
             <source src="assets/audio/urbaniac-lofi-bgm.ogg" type="audio/ogg">
             <source src="assets/audio/urbaniac-lofi-bgm.mp3" type="audio/mpeg">
           </audio>

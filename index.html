@@ -29,12 +29,12 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="#home" aria-label="Urbaniac home">
-        <img class="brand-mark-img" src="assets/icon-96.webp" width="34" height="34" alt="" aria-hidden="true">
-        <span class="brand-name">URBANIAC</span>
+        <img class="brand-title-img" src="assets/title-logo.webp" width="120" height="40" alt="Urbaniac">
       </a>
 
       <nav class="nav" id="nav" aria-label="Primary">
         <a href="#progression">City Stages</a>
+        <a href="#showcase">Showcase</a>
         <a href="#systems">Systems</a>
         <a href="#preview">In Discord</a>
         <a href="#start">How to Play</a>
@@ -47,6 +47,57 @@
       </nav>
 
       <div class="header-actions">
+        <div class="bgm-control" id="bgmControl">
+          <button
+            class="bgm-btn"
+            id="bgmToggle"
+            type="button"
+            aria-label="Play background music"
+            aria-pressed="false"
+            title="Play Chill Lo-Fi Backsound"
+          >
+            <svg class="bgm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2"/>
+              <circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span class="bgm-label">Music</span>
+            <span class="bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+          <button
+            class="bgm-vol-trigger"
+            id="bgmVolTrigger"
+            type="button"
+            aria-label="Music volume settings"
+            aria-expanded="false"
+            aria-controls="bgmPopover"
+            title="Adjust music volume"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="bgm-popover" id="bgmPopover" role="dialog" aria-label="Background music volume" hidden>
+            <div class="bgm-popover-head">
+              <span>Chill Lo-Fi BGM</span>
+              <span class="bgm-vol-value" id="bgmVolValue">35%</span>
+            </div>
+            <input
+              type="range"
+              id="bgmVolume"
+              class="bgm-range"
+              min="0"
+              max="100"
+              step="5"
+              value="35"
+              aria-label="Background music volume"
+            />
+          </div>
+          <audio id="siteBgm" loop preload="none" aria-hidden="true">
+            <source src="assets/audio/urbaniac-lofi-bgm.ogg" type="audio/ogg">
+            <source src="assets/audio/urbaniac-lofi-bgm.mp3" type="audio/mpeg">
+          </audio>
+        </div>
         <a class="btn btn-primary btn-sm header-cta" href="https://discord.gg/sRUcs3NZpC" target="_blank" rel="noopener">
           <span>Join Discord</span>
           <svg class="icon-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -319,7 +370,41 @@
       </div>
     </section>
 
-    <section class="section" id="systems">
+    <section class="section" id="showcase">
+      <div class="container">
+        <div class="section-head">
+          <h2>Visual pixel-art city showcase</h2>
+          <p class="section-lead">Launch the 3/4 PixiJS Discord Activity directly from the Play panel. Watch your settlement grow across four seasons with live SSE sync.</p>
+        </div>
+
+        <div class="showcase-frame">
+          <video class="showcase-video" src="assets/activity-preview.mp4#t=2.5" width="1280" height="720" controls muted loop playsinline preload="metadata" aria-label="Urbaniac Discord Activity gameplay showcase video">
+          </video>
+        </div>
+
+        <div class="showcase-highlights">
+          <article class="showcase-item">
+            <span class="system-tag">Seasons · Living City</span>
+            <h3>Dynamic weather and villagers</h3>
+            <p>Four seasonal palettes, particle effects, progressive Lv 1–5 buildings, and villager activity driven by city Welfare.</p>
+          </article>
+
+          <article class="showcase-item">
+            <span class="system-tag">Endgame · Expansion</span>
+            <h3>Doctrines, Shipyard, and Observatory</h3>
+            <p>Pick a City Doctrine, send crew on 3 Shipyard sea routes, and pursue 4 permanent Observatory research paths.</p>
+          </article>
+
+          <article class="showcase-item">
+            <span class="system-tag">Community · LiveOps</span>
+            <h3>Visit cities and Co-op goals</h3>
+            <p>Send daily Kudos (+2% Welfare), join Server Co-op Goals (+10% Speed &amp; Yield), and climb Seasonal Hall of Fame boards.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section surface-band" id="systems">
       <div class="container">
         <div class="section-head">
           <h2>Urbaniac gameplay systems</h2>
@@ -327,7 +412,7 @@
         </div>
 
         <div class="systems-grid">
-          <article class="system-card accent-orange">
+          <article class="system-card system-card-alt accent-orange">
             <div class="system-card-top">
               <span class="system-icon icon-orange" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -340,7 +425,7 @@
             <p>Run Farming, Gathering, Fishing, and Mining across 2 to 4 slots. Hire 4 crew for Yield, Luck, Efficiency, and AUTO restarts.</p>
           </article>
 
-          <article class="system-card accent-sky">
+          <article class="system-card system-card-alt accent-sky">
             <div class="system-card-top">
               <span class="system-icon icon-sky" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -348,13 +433,13 @@
                   <path d="M12 12L20 7.5M12 12V21M12 12L4 7.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="system-tag">Activity · Real-Time</span>
+              <span class="system-tag">Map · Cosmetics</span>
             </div>
-            <h3>Visual pixel-art city activity</h3>
-            <p>Press Launch to open the interactive 3/4 pixel-art Discord Activity, with real-time updates synced to your bot thread.</p>
+            <h3>Expeditions, research, and cosmetics</h3>
+            <p>Build Shipyard and Observatory to hunt sea treasures, research permanent buffs, and customize your plaza and harbor lighting.</p>
           </article>
 
-          <article class="system-card accent-gold">
+          <article class="system-card system-card-alt accent-gold">
             <div class="system-card-top">
               <span class="system-icon icon-gold" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -367,7 +452,7 @@
             <p>Separate Wallet and Treasury ledgers track every transaction. Place 5 Broker listings at +10%, +20%, or +35% target prices.</p>
           </article>
 
-          <article class="system-card accent-wood">
+          <article class="system-card system-card-alt accent-wood">
             <div class="system-card-top">
               <span class="system-icon icon-wood" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -377,40 +462,40 @@
               </span>
               <span class="system-tag">Crafting · Orders</span>
             </div>
-            <h3>Tiered crafting and orders</h3>
-            <p>Craft Processed and Finished goods across 2 to 3 slots with Auto-Sell. Fill 3 NPC Orders for a +35% base payout bonus.</p>
+            <h3>Tiered and seasonal orders</h3>
+            <p>Craft across 2 to 3 slots with Auto-Sell, fulfill 3 NPC Orders (+35% base), plus limited seasonal recipes (+50% bonus).</p>
           </article>
 
-          <article class="system-card accent-green">
+          <article class="system-card system-card-alt accent-green">
             <div class="system-card-top">
               <span class="system-icon icon-green" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                   <path d="M3 21H21M5 21V10L12 5L19 10V21M9 21V15H15V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="system-tag">City · Treasury</span>
+              <span class="system-tag">Doctrines · Treasury</span>
             </div>
-            <h3>Zero-debt city governance</h3>
-            <p>Citizen Tax (5%, 10%, or 15%) funds maintenance and crew wages in your City Treasury. Balances never drop below zero.</p>
+            <h3>Doctrines and zero-debt governance</h3>
+            <p>Choose 1 of 3 City Doctrines, raise a Lv 1–5 Grand Monument, and fund upkeep with Citizen Tax and zero debt.</p>
           </article>
 
-          <article class="system-card accent-pink">
+          <article class="system-card system-card-alt accent-pink">
             <div class="system-card-top">
               <span class="system-icon icon-pink" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                   <path d="M12 3A4 4 0 0 1 16 7V11A4 4 0 0 1 8 11V7A4 4 0 0 1 12 3ZM5 11A7 7 0 0 0 19 11M12 18V21M9 21H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="system-tag">Voice · Events</span>
+              <span class="system-tag">Voice · Community</span>
             </div>
-            <h3>Voice boost and giveaways</h3>
-            <p>Join the server voice channel for +20% Activity Speed and +15% XP, plus scheduled Bac and item giveaways.</p>
+            <h3>Voice boost, Co-op, and giveaways</h3>
+            <p>Get +20% Activity Speed and +15% XP in voice chat, complete Server Co-op Goals, and join Bac or item giveaways.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section surface-band" id="preview">
+    <section class="section" id="preview">
       <div class="container">
         <div class="section-head">
           <h2>In-Discord gameplay preview</h2>
@@ -573,9 +658,8 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <a class="brand" href="#home">
-        <img class="brand-mark-img" src="assets/icon-96.webp" width="34" height="34" alt="" aria-hidden="true" loading="lazy">
-        <span class="brand-name">URBANIAC</span>
+      <a class="brand" href="#home" aria-label="Urbaniac home">
+        <img class="brand-title-img" src="assets/title-logo.webp" width="120" height="40" alt="Urbaniac" loading="lazy">
       </a>
       <p class="footer-copy">
         © <span id="year"></span> Urbaniac Studio • From Village to Metropolis.

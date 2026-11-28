@@ -309,6 +309,10 @@ function renderPreview(previewKey, animate) {
 if (menuButton && nav) {
   menuButton.addEventListener("click", () => {
     const nextOpen = !nav.classList.contains("open");
+    if (nextOpen && bgmPopover && !bgmPopover.hidden && bgmVolTrigger) {
+      bgmPopover.hidden = true;
+      bgmVolTrigger.setAttribute("aria-expanded", "false");
+    }
     setMenuOpen(nextOpen, { focusFirstLink: nextOpen });
   });
 
@@ -409,6 +413,145 @@ if ("IntersectionObserver" in window && navLinks.length > 0) {
 const yearEl = document.getElementById("year");
 if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());
+}
+
+// Background music player (Chill Lo-Fi Urban)
+const bgmAudio = document.getElementById("siteBgm");
+const bgmControl = document.getElementById("bgmControl");
+const bgmToggle = document.getElementById("bgmToggle");
+const bgmVolTrigger = document.getElementById("bgmVolTrigger");
+const bgmPopover = document.getElementById("bgmPopover");
+const bgmVolume = document.getElementById("bgmVolume");
+const bgmVolValue = document.getElementById("bgmVolValue");
+
+if (bgmAudio && bgmToggle && bgmVolume && bgmVolValue) {
+  const BGM_VOL_KEY = "urbaniac_landing_bgm_vol";
+  const BGM_ON_KEY = "urbaniac_landing_bgm_on";
+
+  const readSavedVol = () => {
+    try {
+      const raw = localStorage.getItem(BGM_VOL_KEY);
+      if (raw === null) return 0.35;
+      const val = Number(raw);
+      return Number.isFinite(val) ? Math.min(1, Math.max(0, val)) : 0.35;
+    } catch {
+      return 0.35;
+    }
+  };
+
+  const readSavedEnabled = () => {
+    try {
+      return localStorage.getItem(BGM_ON_KEY) === "true";
+    } catch {
+      return false;
+    }
+  };
+
+  const syncUi = isPlaying => {
+    bgmToggle.setAttribute("aria-pressed", String(isPlaying));
+    bgmToggle.setAttribute(
+      "aria-label",
+      isPlaying ? "Pause background music" : "Play background music"
+    );
+  };
+
+  const applyVolume = ratio => {
+    const clamped = Math.min(1, Math.max(0, ratio));
+    const pct = Math.round(clamped * 100);
+    bgmAudio.volume = clamped;
+    bgmVolume.value = String(pct);
+    bgmVolValue.textContent = `${pct}%`;
+    try {
+      localStorage.setItem(BGM_VOL_KEY, String(clamped));
+    } catch {}
+  };
+
+  const setPopoverOpen = open => {
+    if (!bgmPopover || !bgmVolTrigger) return;
+    bgmPopover.hidden = !open;
+    bgmVolTrigger.setAttribute("aria-expanded", String(open));
+  };
+
+  const startMusic = () => {
+    if (bgmAudio.volume <= 0) {
+      applyVolume(0.35);
+    }
+    const playPromise = bgmAudio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          syncUi(true);
+          try { localStorage.setItem(BGM_ON_KEY, "true"); } catch {}
+        })
+        .catch(() => syncUi(false));
+    } else {
+      syncUi(!bgmAudio.paused);
+    }
+  };
+
+  bgmAudio.addEventListener("play", () => syncUi(true));
+  bgmAudio.addEventListener("pause", () => syncUi(false));
+
+  applyVolume(readSavedVol());
+  syncUi(false);
+
+  // If visitor previously opted in to music, resume smoothly on first interaction.
+  if (readSavedEnabled()) {
+    const resumeOnce = () => {
+      if (readSavedEnabled() && bgmAudio.paused) {
+        startMusic();
+      }
+      document.removeEventListener("pointerdown", resumeOnce);
+      document.removeEventListener("keydown", resumeOnce);
+    };
+    document.addEventListener("pointerdown", resumeOnce, { passive: true });
+    document.addEventListener("keydown", resumeOnce, { passive: true });
+  }
+
+  bgmToggle.addEventListener("click", () => {
+    if (bgmAudio.paused) {
+      startMusic();
+    } else {
+      bgmAudio.pause();
+      syncUi(false);
+      try { localStorage.setItem(BGM_ON_KEY, "false"); } catch {}
+    }
+  });
+
+  bgmVolume.addEventListener("input", () => {
+    const ratio = Number(bgmVolume.value) / 100;
+    applyVolume(ratio);
+    if (ratio > 0 && bgmAudio.paused) {
+      startMusic();
+    } else if (ratio === 0 && !bgmAudio.paused) {
+      bgmAudio.pause();
+      syncUi(false);
+      try { localStorage.setItem(BGM_ON_KEY, "false"); } catch {}
+    }
+  });
+
+  if (bgmVolTrigger && bgmPopover) {
+    bgmVolTrigger.addEventListener("click", () => {
+      const nextOpen = bgmPopover.hidden;
+      if (nextOpen && nav && nav.classList.contains("open")) {
+        setMenuOpen(false);
+      }
+      setPopoverOpen(nextOpen);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !bgmPopover.hidden) {
+        setPopoverOpen(false);
+        bgmVolTrigger.focus();
+      }
+    });
+
+    document.addEventListener("click", event => {
+      if (!bgmPopover.hidden && bgmControl && !bgmControl.contains(event.target)) {
+        setPopoverOpen(false);
+      }
+    });
+  }
 }
 
 updateMenuLabel(false);

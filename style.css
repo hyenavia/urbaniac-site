@@ -166,6 +166,14 @@ h3,
   flex-shrink: 0;
 }
 
+.brand-title-img {
+  height: 38px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -228,6 +236,138 @@ h3,
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+
+/* Header Background Music Control */
+.bgm-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.bgm-btn,
+.bgm-vol-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 160ms var(--ease-ui), background-color 160ms var(--ease-ui);
+}
+
+.bgm-btn {
+  gap: 7px;
+  padding: 0 11px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.bgm-vol-trigger {
+  width: 30px;
+  padding: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.bgm-vol-trigger svg {
+  transition: transform 160ms var(--ease-out);
+}
+
+.bgm-vol-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.bgm-btn[aria-pressed="true"] {
+  color: var(--brand-gold);
+}
+
+.bgm-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.bgm-bars span {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 1px;
+  background-color: currentColor;
+  opacity: 0.45;
+}
+
+.bgm-btn[aria-pressed="true"] .bgm-bars span {
+  opacity: 1;
+  animation: bgm-eq 0.9s ease-in-out infinite alternate;
+}
+
+.bgm-btn[aria-pressed="true"] .bgm-bars span:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.bgm-btn[aria-pressed="true"] .bgm-bars span:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes bgm-eq {
+  0% { height: 3px; }
+  100% { height: 11px; }
+}
+
+.bgm-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 210px;
+  padding: 12px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.72);
+  display: grid;
+  gap: 10px;
+  z-index: 50;
+}
+
+.bgm-popover[hidden] {
+  display: none;
+}
+
+.bgm-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bgm-vol-value {
+  font-family: var(--font-mono);
+  color: var(--brand-gold);
+}
+
+.bgm-range {
+  width: 100%;
+  accent-color: var(--brand-gold);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bgm-btn:hover,
+  .bgm-vol-trigger:hover {
+    color: var(--ink);
+    background-color: var(--navy);
+  }
 }
 
 .menu-toggle {
@@ -500,6 +640,7 @@ h2 {
 
 /* Unified h3 across the entire landing page */
 .stage-panel-main h3,
+.showcase-item h3,
 .system-card h3,
 .step h3 {
   font-size: 20px;
@@ -507,6 +648,47 @@ h2 {
   line-height: 1.28;
   letter-spacing: -0.015em;
   color: var(--ink);
+}
+
+/* Video Activity Showcase */
+.showcase-frame {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.65);
+}
+
+.showcase-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background-color: var(--paper);
+}
+
+.showcase-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.showcase-item {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.showcase-item p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
 }
 
 /* City Progression Interactive Switcher */
@@ -742,6 +924,10 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.system-card-alt {
+  background-color: var(--paper);
 }
 
 .accent-orange {
@@ -1278,6 +1464,7 @@ h2 {
   .hero-head,
   .section-head,
   .stage-panel,
+  .showcase-highlights,
   .embeds-grid,
   .steps,
   .closing-row {
@@ -1371,6 +1558,17 @@ h2 {
   .embed-action-bar {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .bgm-btn {
+    padding: 0 9px;
+    gap: 5px;
+  }
+
+  .bgm-label {
+    display: none;
   }
 }
 

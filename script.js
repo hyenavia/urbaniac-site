@@ -7,8 +7,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 10",
     modifier: "Modifier: 1.00x",
     summary:
-      "Begin with 100 Bac and 12 bag slots. Run Farming and Gathering across 2 offline slots, build Well, upgrade Granary, and complete Village Hall.",
-    projects: "Well, Granary (Lv 1–5), Village Hall",
+      "Begin with 100 Bac and 12 bag slots. Run Farming and Gathering across 2 offline slots, build Well, upgrade Granary, and complete Headquarters Lv 1.",
+    projects: "Well, Granary (Lv 1–5), Headquarters Lv 1",
     activities: "Farming, Gathering (2 Slots)"
   },
   desa: {
@@ -19,8 +19,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 20",
     modifier: "Modifier: 1.02x",
     summary:
-      "Complete Village Hall to enter Village, open Fishing with a 3rd Activity Slot, build Market Hall (+5% NPC sell), and apply XP overflow.",
-    projects: "Market Hall, Town Hall",
+      "Complete Headquarters Lv 1 to enter Village, open Fishing with a 3rd Activity Slot, build Market Hall (+5% NPC sell), and apply XP overflow.",
+    projects: "Market Hall, Headquarters Lv 2",
     activities: "Farming, Gathering, Fishing (3 Slots)"
   },
   kota_kecil: {
@@ -31,8 +31,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 30",
     modifier: "Modifier: 1.05x",
     summary:
-      "Complete Town Hall to open Mining for stone, iron ore, amethyst, and star crystal with 4 Activity Slots for mid-game crafting chains.",
-    projects: "Trade Port",
+      "Complete Headquarters Lv 2 to open Mining for stone, iron ore, amethyst, and star crystal with 4 Activity Slots and Shipyard expeditions.",
+    projects: "Headquarters Lv 3, Trade Port, Shipyard",
     activities: "All 4 Activities (4 Slots)"
   },
   kota_dagang: {
@@ -43,8 +43,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 40",
     modifier: "Modifier: 1.10x",
     summary:
-      "Construct Trade Port to gain a 3rd Craft Slot and +15% NPC Order payouts while scaling finished goods across seasonal market cycles.",
-    projects: "Metropolis Tower",
+      "Construct Trade Port to gain a 3rd Craft Slot, unlock Observatory research and City Doctrines, and scale finished goods across seasonal cycles.",
+    projects: "Observatory, Metropolis Tower",
     activities: "All 4 Activities (4 Slots · Cap Lv 40)"
   },
   metropolis: {
@@ -55,8 +55,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 50",
     modifier: "Modifier: 1.15x",
     summary:
-      "Raise Metropolis Tower to gain +15% Activity and Craft speed, the Lv 50 cap, peak local modifier, and full urban economy capacity.",
-    projects: "Full City Infrastructure Complete",
+      "Raise Metropolis Tower to gain +15% Activity and Craft speed, the Lv 50 cap, Grand Monument Lv 1–5, and full urban economy capacity.",
+    projects: "Grand Monument (Lv 1–5)",
     activities: "All 4 Activities (4 Slots · Cap Lv 50)"
   }
 };
@@ -109,14 +109,14 @@ const PREVIEW_VIEWS = {
     title: "Visual City Activity & Perks",
     pill: "Live SSE Synced",
     subLabel: "Discord Embedded App + Voice Channel",
-    subValue: "Launch 3/4 Pixel-Art City directly from the Play panel",
+    subValue: "Launch 3D Low-Poly City directly from the Play panel",
     rows: [
-      { label: "City Canvas (PixiJS)", value: "3/4 View", badge: "Real-Time", badgeClass: "trend-neutral" },
+      { label: "3D City Map (Three.js)", value: "3D Orbit", badge: "Real-Time", badgeClass: "trend-neutral" },
       { label: "Voice Channel Boost", value: "+20% Speed", badge: "+15% XP", badgeClass: "trend-up" },
       { label: "Server Giveaway #12", value: "250 Bac", badge: "3 Winners", badgeClass: "trend-up" }
     ],
-    footLabel: "Progression Milestones",
-    footValue: "Auto Bac bonuses at Lv 5, 10, 15, and 25 · /help for guide"
+    footLabel: "Daily Calendar & Milestones",
+    footValue: "Monthly Events, Daily Login Calendar & Lv 5–25 Bac bonuses"
   }
 };
 
@@ -129,12 +129,13 @@ const navLinks = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
 
 const stageTablist = document.querySelector(".stage-tablist");
 const stageTabs = Array.from(document.querySelectorAll(".stage-tab"));
-const stageTabIndicator = document.getElementById("stageTabIndicator");
 const stagePanel = document.getElementById("stage-panel");
 const stagePanelMain = document.getElementById("stagePanelMain");
 const stageRailFill = document.getElementById("stageRailFill");
-const stageSkyline = document.getElementById("stageSkyline");
-const stageLayers = stageSkyline ? Array.from(stageSkyline.querySelectorAll("[data-era-layer]")) : [];
+const stageVisualFrame = document.getElementById("stageVisualFrame");
+const stageShots = stageVisualFrame
+  ? Array.from(stageVisualFrame.querySelectorAll("[data-stage-shot]"))
+  : [];
 
 const stageEra = document.getElementById("stageEra");
 const stageCap = document.getElementById("stageCap");
@@ -158,6 +159,7 @@ const previewFootValue = document.getElementById("previewFootValue");
 let activeStageKey = "kampung";
 let activePreviewKey = "market";
 let stageSwapAnim = null;
+let stageVisualAnim = null;
 let previewSwapAnim = null;
 
 function runInterruptibleSwap(el, prevAnim) {
@@ -195,15 +197,6 @@ function setMenuOpen(isOpen, options = {}) {
   }
 }
 
-function updateTabIndicator(activeTab) {
-  if (!stageTabIndicator || !stageTablist || !activeTab) return;
-  const trackWidth = stageTablist.scrollWidth || stageTablist.clientWidth;
-  if (!trackWidth) return;
-  const x = activeTab.offsetLeft;
-  const scaleX = activeTab.offsetWidth / trackWidth;
-  stageTabIndicator.style.transform = `translateX(${x}px) scaleX(${scaleX})`;
-}
-
 function renderStage(stageKey, animate) {
   const stage = STAGES[stageKey];
   if (!stage || !stagePanel) return;
@@ -220,12 +213,12 @@ function renderStage(stageKey, animate) {
 
   if (activeTab) {
     stagePanel.setAttribute("aria-labelledby", activeTab.id);
-    updateTabIndicator(activeTab);
     if (animate && window.innerWidth <= 720) {
       activeTab.scrollIntoView({
         behavior: prefersReducedMotion.matches ? "auto" : "smooth",
         inline: "nearest",
-        block: "nearest"
+        block: "nearest",
+        container: "nearest"
       });
     }
   }
@@ -234,13 +227,11 @@ function renderStage(stageKey, animate) {
     stageRailFill.style.transform = `scaleX(${stage.scale})`;
   }
 
-  if (stageSkyline) {
-    stageSkyline.setAttribute("data-active-era", String(stage.tier));
-    stageLayers.forEach(layer => {
-      const layerTier = Number(layer.dataset.eraLayer || "1");
-      layer.classList.toggle("is-visible", layerTier <= stage.tier);
-    });
-  }
+  stageShots.forEach(shot => {
+    const isSelected = shot.dataset.stageShot === stageKey;
+    shot.classList.toggle("is-active", isSelected);
+    shot.hidden = !isSelected;
+  });
 
   stageEra.textContent = stage.era;
   stageCap.textContent = stage.cap;
@@ -252,6 +243,7 @@ function renderStage(stageKey, animate) {
 
   if (animate) {
     stageSwapAnim = runInterruptibleSwap(stagePanelMain, stageSwapAnim);
+    stageVisualAnim = runInterruptibleSwap(stageVisualFrame, stageVisualAnim);
   }
 }
 
@@ -355,6 +347,27 @@ stageTabs.forEach((tab, index) => {
   });
 });
 
+// Scrollability fade hints for horizontal tablist on mobile
+if (stageTablist && "IntersectionObserver" in window) {
+  const firstTab = stageTablist.firstElementChild;
+  const lastTab = stageTablist.lastElementChild;
+  if (firstTab && lastTab) {
+    const tabScrollObserver = new IntersectionObserver(
+      entries => {
+        for (const { target, intersectionRatio } of entries) {
+          stageTablist.classList.toggle(
+            target === firstTab ? "more-start" : "more-end",
+            intersectionRatio < 1
+          );
+        }
+      },
+      { root: stageTablist, threshold: 1, rootMargin: "1px" }
+    );
+    tabScrollObserver.observe(firstTab);
+    tabScrollObserver.observe(lastTab);
+  }
+}
+
 previewButtons.forEach(btn => {
   btn.addEventListener("click", event => {
     const isKeyboard = event.detail === 0;
@@ -362,15 +375,10 @@ previewButtons.forEach(btn => {
   });
 });
 
-let resizeRaf = 0;
 window.addEventListener("resize", () => {
   if (window.innerWidth > 900 && nav && nav.classList.contains("open")) {
     setMenuOpen(false);
   }
-  cancelAnimationFrame(resizeRaf);
-  resizeRaf = requestAnimationFrame(() => {
-    updateTabIndicator(document.getElementById(`tab-${activeStageKey}`));
-  });
 });
 
 // Scroll-spy for sticky navigation links
@@ -411,7 +419,7 @@ if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());
 }
 
-// Background music player (Chill Lo-Fi Urban, smooth low-volume auto-play + mute toggle)
+// Background music player (Chill Lo-Fi Urban, smooth low-volume auto-play + toggle)
 const bgmAudio = document.getElementById("siteBgm");
 const bgmControl = document.getElementById("bgmControl");
 const bgmToggle = document.getElementById("bgmToggle");
@@ -432,10 +440,6 @@ if (bgmAudio && bgmToggle) {
 
   const syncUi = isPlaying => {
     bgmToggle.setAttribute("aria-pressed", String(isPlaying));
-    bgmToggle.setAttribute(
-      "aria-label",
-      isPlaying ? "Mute background music" : "Unmute background music"
-    );
     bgmToggle.setAttribute(
       "title",
       isPlaying ? "Mute background music" : "Unmute background music"
@@ -532,16 +536,62 @@ if (bgmAudio && bgmToggle) {
   });
 }
 
-// Showcase video autoplay (paused if user prefers reduced motion)
+// Showcase video: lazy-loading fallback + reduced-motion sync
 const showcaseVideo = document.getElementById("showcaseVideo");
+
 if (showcaseVideo) {
-  if (prefersReducedMotion.matches) {
-    showcaseVideo.removeAttribute("autoplay");
+  const applyMotionPreference = shouldReduce => {
+    if (shouldReduce) {
+      showcaseVideo.removeAttribute("autoplay");
+      showcaseVideo.pause();
+    } else if (showcaseVideo.paused) {
+      const p = showcaseVideo.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  };
+
+  // Feature-detect native media lazy loading; defer offscreen preload in unsupported browsers
+  const supportsLazyMedia = Object.hasOwn(HTMLMediaElement.prototype, "loading");
+  if (!supportsLazyMedia && "IntersectionObserver" in window) {
+    const posterUrl = showcaseVideo.getAttribute("poster");
+    const savedPreload = showcaseVideo.getAttribute("preload");
+    if (posterUrl) {
+      showcaseVideo.dataset.poster = posterUrl;
+      showcaseVideo.removeAttribute("poster");
+    }
+    if (savedPreload && savedPreload !== "none") {
+      showcaseVideo.dataset.preload = savedPreload;
+    }
+    showcaseVideo.preload = "none";
     showcaseVideo.pause();
-  } else if (showcaseVideo.paused) {
-    const p = showcaseVideo.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
+
+    const videoObserver = new IntersectionObserver(
+      (entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (showcaseVideo.dataset.poster) {
+            showcaseVideo.poster = showcaseVideo.dataset.poster;
+            delete showcaseVideo.dataset.poster;
+          }
+          if (showcaseVideo.dataset.preload) {
+            showcaseVideo.preload = showcaseVideo.dataset.preload;
+            delete showcaseVideo.dataset.preload;
+          }
+          showcaseVideo.load();
+          applyMotionPreference(prefersReducedMotion.matches);
+          observer.unobserve(showcaseVideo);
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    videoObserver.observe(showcaseVideo);
+  } else {
+    applyMotionPreference(prefersReducedMotion.matches);
   }
+
+  prefersReducedMotion.addEventListener("change", event => {
+    applyMotionPreference(event.matches);
+  });
 }
 
 updateMenuLabel(false);

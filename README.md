@@ -22,7 +22,7 @@ Responsive static landing page and legal documentation for GitHub Pages.
 ## Publish with GitHub Pages
 1. Open repository **Settings → Pages**.
 2. Under **Build and deployment**, select **Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`, then save.
+3. Select branch `main` and folder `/docs` (or `/ (root)` if hosted in a dedicated website repo), then save.
 4. Wait for the published URL shown in the Pages settings.
 
 This is a static informational website. It does not include a player login, live game dashboard, database, or ticketing system.

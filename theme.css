@@ -178,17 +178,20 @@
     min-height: 400px;
   }
 
-  /* showcase: video band lebar di atas, 3 highlight sejajar di bawah */
+  /* showcase: video 16:9 penuh (tanpa crop) di atas, 3 highlight sejajar di bawah */
   .showcase-split {
     grid-template-columns: 1fr;
     gap: 28px;
   }
-  .showcase-frame { width: 100%; }
+  .showcase-frame {
+    width: min(100%, 960px);
+    margin-inline: auto;
+  }
   .showcase-video {
     width: 100%;
     height: auto;
-    aspect-ratio: 21 / 9;
-    object-fit: cover;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
   }
   .showcase-highlights {
     grid-template-columns: repeat(3, 1fr);
@@ -296,6 +299,39 @@
 }
 @media (min-width: 721px) {
   .level-sim output { flex: 0 0 auto; min-width: 27ch; }
+}
+
+/* ---------- 5. Responsif lintas perangkat (320px–1024px) ---------- */
+.embed-field-value,
+.market-row > span,
+.stage-metric dd,
+.specs-grid dd {
+  overflow-wrap: anywhere;
+}
+
+.market-row {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+@media (max-width: 1024px) and (min-width: 901px) {
+  .header-inner { gap: 14px; }
+  .nav { gap: 2px; }
+  .nav a { padding: 8px 10px; font-size: 13px; }
+}
+
+@media (max-width: 520px) {
+  .discord-embed {
+    padding: 18px 16px;
+  }
+  .level-sim {
+    padding: 10px 12px;
+  }
+  .level-sim output {
+    white-space: normal;
+    text-align: left;
+    font-size: 12px;
+  }
 }
 
 /* spotlight kartu — pointer halus saja */

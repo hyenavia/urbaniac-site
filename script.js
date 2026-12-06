@@ -7,8 +7,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 10",
     modifier: "Modifier: 1.00x",
     summary:
-      "Begin with 100 Bac and 12 bag slots. Run Farming and Gathering across 2 offline slots, build Well, upgrade Granary, and complete Headquarters Lv 1.",
-    projects: "Well, Granary (Lv 1–5), Headquarters Lv 1",
+      "Begin with 100 Bac and 12 bag slots. Run Farming and Gathering across 2 offline slots, open your first Civic District units, build Well & Granary, and complete Headquarters Lv 1.",
+    projects: "Well, Granary (Lv 1–5), District Fl 1–3, Headquarters Lv 1",
     activities: "Farming, Gathering (2 Slots)"
   },
   desa: {
@@ -19,9 +19,9 @@ const STAGES = {
     cap: "Activity Cap: Lv 20",
     modifier: "Modifier: 1.02x",
     summary:
-      "Complete Headquarters Lv 1 to enter Village, open Fishing with a 3rd Activity Slot, build Market Hall (+5% NPC sell), and apply XP overflow.",
-    projects: "Market Hall, Headquarters Lv 2",
-    activities: "Farming, Gathering, Fishing (3 Slots)"
+      "Complete Headquarters Lv 1 to enter Village, unlock Fishing with a 3rd slot, enable Job Auto (Lv 10+), build Market Hall (+5% NPC sell), and apply XP overflow.",
+    projects: "Market Hall, District PPOB Counter, Headquarters Lv 2",
+    activities: "Farming, Gathering, Fishing (3 Slots · Job Auto)"
   },
   kota_kecil: {
     tier: 3,
@@ -31,8 +31,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 30",
     modifier: "Modifier: 1.05x",
     summary:
-      "Complete Headquarters Lv 2 to open Mining for stone, iron ore, amethyst, and star crystal with 4 Activity Slots and Shipyard expeditions.",
-    projects: "Headquarters Lv 3, Trade Port, Shipyard",
+      "Complete Headquarters Lv 2 to open Mining for stone, iron ore, amethyst, and star crystal with 4 slots, Shipyard sea routes, and Civic District Floor 4.",
+    projects: "Headquarters Lv 3, Trade Port, Shipyard, District Fl 4",
     activities: "All 4 Activities (4 Slots)"
   },
   kota_dagang: {
@@ -43,8 +43,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 40",
     modifier: "Modifier: 1.10x",
     summary:
-      "Construct Trade Port to gain a 3rd Craft Slot, unlock Observatory research and City Doctrines, and scale finished goods across seasonal cycles.",
-    projects: "Observatory, Metropolis Tower",
+      "Construct Trade Port for Timber & Quarry exports and a 3rd Craft Slot, unlock Observatory research, City Doctrines, City Decrees, and Civic District Floor 5.",
+    projects: "Observatory, Metropolis Tower, District Fl 5",
     activities: "All 4 Activities (4 Slots · Cap Lv 40)"
   },
   metropolis: {
@@ -55,8 +55,8 @@ const STAGES = {
     cap: "Activity Cap: Lv 50",
     modifier: "Modifier: 1.15x",
     summary:
-      "Raise Metropolis Tower to gain +15% Activity and Craft speed, the Lv 50 cap, Grand Monument Lv 1–5, and full urban economy capacity.",
-    projects: "Grand Monument (Lv 1–5)",
+      "Raise Metropolis Tower (+15% Speed & ⚡/📶 grid generation), unlock the Lv 50 cap, District Floor 6, and Grand Monument Legacy Ranks I–V (24/7 Utilities Auto-Refill).",
+    projects: "Grand Monument (Lv 1–5 · Legacy V), District Fl 6",
     activities: "All 4 Activities (4 Slots · Cap Lv 50)"
   }
 };
@@ -66,57 +66,57 @@ const PREVIEW_VIEWS = {
     accentClass: "embed-economy",
     title: "Market & Broker (NPC Market)",
     pill: "Day 14 · Autumn",
-    subLabel: "World Calendar",
-    subValue: "Autumn · Trending: Village Bread",
+    subLabel: "World Calendar & Weather",
+    subValue: "Autumn · Rainy (+12% Farm) · Trending: Village Bread",
     rows: [
-      { label: "Wheat", value: "3.60 Bac", badge: "▲ +20%", badgeClass: "trend-up" },
+      { label: "Wheat (Market Surge)", value: "3.95 Bac", badge: "▲ +32%", badgeClass: "trend-up" },
       { label: "Village Bread", value: "24.50 Bac", badge: "▲ +15%", badgeClass: "trend-up" },
       { label: "River Fish", value: "9.10 Bac", badge: "▼ -8%", badgeClass: "trend-down" }
     ],
-    footLabel: "Broker Targets (+10% / +20% / +35%)",
-    footValue: "1% Listing Fee (min 0.50 Bac) + 3% Commission"
+    footLabel: "Broker & Merchant Caravan",
+    footValue: "3 daily Caravan offers · Buy/Sell Broker & Instant Buy"
   },
   crafting: {
     accentClass: "embed-crafting",
-    title: "Crafting & NPC Orders",
+    title: "Batch Crafting & Auto-Manage",
     pill: "2 / 3 Active Slots",
-    subLabel: "Production Queue",
-    subValue: "Raw → Processed → Finished · Auto-Sell Ready",
+    subLabel: "Production & Event Queue",
+    subValue: "Batch ×1/×10/×50/Max · Auto-Sell & Auto-Manage (65% NPC)",
     rows: [
-      { label: "Slot 1 · Village Bread", value: "Ready in 4m", badge: "Processed", badgeClass: "trend-neutral" },
-      { label: "Slot 2 · Iron Ingot", value: "Ready in 11m", badge: "Processed", badgeClass: "trend-neutral" },
+      { label: "Slot 1 · Village Bread ×10", value: "Ready in 4m", badge: "Auto-Manage", badgeClass: "trend-neutral" },
+      { label: "Slot 2 · Holiday Cookie", value: "Stock Batch", badge: "Event Recipe", badgeClass: "trend-up" },
       { label: "Order · Harbor Supply", value: "94.50 Bac", badge: "+35% Base", badgeClass: "trend-up" }
     ],
-    footLabel: "Shop Reputation",
-    footValue: "Lv 04 (+9% Rep · +15% Trade Port · 3 active orders max)"
+    footLabel: "Shop Reputation & Orders",
+    footValue: "Lv 04 (+9% Rep · +15% Trade Port · Seasonal +50% Order)"
   },
-  crew: {
+  district: {
     accentClass: "embed-crew",
-    title: "Crew & City Treasury",
-    pill: "4 / 4 Crew Active",
-    subLabel: "Governance Status",
-    subValue: "Citizen Tax: 10% · Welfare: 100% (Zero-Debt)",
+    title: "Civic District & City Grid",
+    pill: "6 Floors · 14 Units",
+    subLabel: "Unified City Grid & Global Auto-Fill",
+    subValue: "Auto-Fill: ON · Bulk Repair / Resolve · <40% DM Alerts",
     rows: [
-      { label: "Klara · Harvester", value: "Yield +12%", badge: "Farming", badgeClass: "trend-up" },
-      { label: "Bram · Scout", value: "Luck +10%", badge: "Gathering", badgeClass: "trend-up" },
-      { label: "Taro · Foreman", value: "AUTO Restart", badge: "Active", badgeClass: "trend-neutral" }
+      { label: "Electricity & Data Grid", value: "⚡ 88 kWh", badge: "📶 76 GB", badgeClass: "trend-up" },
+      { label: "Water Supply (Well Filter)", value: "💧 92% PDAM", badge: "Legacy V Auto", badgeClass: "trend-up" },
+      { label: "PPOB & Shophouse Restock", value: "2-Ledger Profit", badge: "-20% Top-Up", badgeClass: "trend-neutral" }
     ],
-    footLabel: "City Treasury Ledger",
-    footValue: "1,280.00 Bac · Next upkeep covered (0 debt)"
+    footLabel: "Governance, Tax & Decrees",
+    footValue: "15% Treasury Withdraw Tax · 2 Concurrent 6h City Decrees"
   },
   activity: {
     accentClass: "embed-activity",
-    title: "Visual City Activity & Perks",
+    title: "3D Low-Poly Town & LiveOps",
     pill: "Live SSE Synced",
-    subLabel: "Discord Embedded App + Voice Channel",
-    subValue: "Launch 3D Low-Poly City directly from the Play panel",
+    subLabel: "Frosted Slate HUD + Voice Channel",
+    subValue: "5 Weathers, Two-Lane Roads, Night Raids & Town Petitions",
     rows: [
-      { label: "3D City Map (Three.js)", value: "3D Orbit", badge: "Real-Time", badgeClass: "trend-neutral" },
-      { label: "Voice Channel Boost", value: "+20% Speed", badge: "+15% XP", badgeClass: "trend-up" },
-      { label: "Server Giveaway #12", value: "250 Bac", badge: "3 Winners", badgeClass: "trend-up" }
+      { label: "Job Auto (Lv 10+ Jobs)", value: "Yield & Luck", badge: "AUTO ON", badgeClass: "trend-up" },
+      { label: "Voice Channel Boost", value: "Spd +20%", badge: "XP +15%", badgeClass: "trend-up" },
+      { label: "Annual Event & Co-op", value: "Endgame Vault", badge: "Live Boards", badgeClass: "trend-neutral" }
     ],
-    footLabel: "Daily Calendar & Milestones",
-    footValue: "Monthly Events, Daily Login Calendar & Lv 5–25 Bac bonuses"
+    footLabel: "Facilities & Discord Live Hub",
+    footValue: "Produce/Burn Landmarks, #bac & #market-surge Live Boards"
   }
 };
 

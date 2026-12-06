@@ -82,6 +82,18 @@
   border-bottom: 1px solid var(--line-strong);
 }
 
+/* catatan bahwa angka di mockup adalah data contoh, bukan live */
+.preview-note {
+  margin: 22px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
 /* ---------- 3. Pass layout (desktop) ---------- */
 @media (min-width: 1025px) {
   /* ritme vertikal tidak rata per section */

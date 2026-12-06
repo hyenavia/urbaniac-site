@@ -4,6 +4,9 @@ Responsive static landing page and legal documentation for GitHub Pages.
 
 ## Included
 - `index.html` — Urbaniac landing page (`Urbaniac — A Discord-Based Urban Life RPG`) with 5-stage 3D city progression showcase, `activity-preview.mp4` Discord Activity video showcase, 6 gameplay system cards (Milestones 1–17+), and interactive Discord embed preview
+- `404.html` — self-contained 404 page (inline styles, no external requests)
+- `robots.txt` + `sitemap.xml` — crawl rules and the 3 canonical URLs
+- `assets/og-image.jpg` — 1200×630 social share card (OG + Twitter)
 - `terms/index.html` — Terms of Service (`/terms/`)
 - `privacy/index.html` — Privacy Policy (`/privacy/`)
 - `style.css` — base layout and components, `Chakra Petch` + `Plus Jakarta Sans` + `JetBrains Mono`, WCAG AA/AAA contrast, GPU-composited transitions, and `prefers-reduced-motion` support
@@ -13,7 +16,7 @@ Responsive static landing page and legal documentation for GitHub Pages.
 - `assets/title-logo.webp` — optimized pixel-art Urbaniac wordmark logo (`360×120` WebP)
 - `assets/activity-preview.mp4` — 9-second visual Discord Activity showcase video
 - `assets/banner-1440.webp` & `assets/banner-720.webp` — responsive WebP key art (`1440×540` & `720×270`)
-- `assets/banner.jpg` — JPEG fallback & OpenGraph / Twitter social preview (`1024×384`)
+- `assets/banner.jpg` — JPEG fallback for the hero `<picture>` (`1024×384`)
 - `assets/icon-96.webp`, `assets/favicon.png`, `assets/icon.png` — optimized bot avatar (`96×96` WebP), browser favicon (`64×64` PNG), and Apple Touch icon (`180×180` PNG)
 
 ## Details already configured

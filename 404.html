@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1A2E">
+<title>Page not found — Urbaniac</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background-color: #0E1A2E;
+    background-image:
+      linear-gradient(rgba(111, 197, 222, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111, 197, 222, 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #E6F0FF;
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 560px;
+    padding: 36px 32px;
+    border: 1px solid rgba(111, 197, 222, 0.38);
+    border-radius: 2px;
+    background-color: #132340;
+  }
+  p.code {
+    margin: 0 0 6px;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #9AB2D6;
+  }
+  h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; }
+  p.lead { margin: 0 0 24px; color: #B9CDE8; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  a.primary { background-color: #6FC5DE; color: #0E1A2E; }
+  a.ghost { border: 1px solid rgba(111, 197, 222, 0.38); color: #E6F0FF; }
+  a:hover { filter: brightness(1.08); }
+  a:focus-visible { outline: 2px solid #FCDF8D; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="code">404 — Route not found</p>
+  <h1>That street doesn't exist in this city.</h1>
+  <p class="lead">The page you asked for isn't part of Urbaniac. Head back to the landing page, or come say hi in the server.</p>
+  <div class="actions">
+    <a class="primary" href="/urbaniac-site/">Back to Urbaniac</a>
+    <a class="ghost" href="https://discord.gg/sRUcs3NZpC">Join the Discord</a>
+  </div>
+</main>
+</body>
+</html>

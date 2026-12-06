@@ -6,7 +6,9 @@ Responsive static landing page and legal documentation for GitHub Pages.
 - `index.html` — Urbaniac landing page (`Urbaniac — A Discord-Based Urban Life RPG`) with progressive 5-stage SVG city skyline showcase, `activity-preview.mp4` Discord Activity video showcase, 6 gameplay system cards (Milestones 1–16), and interactive Discord embed preview
 - `terms/index.html` — Terms of Service (`/terms/`)
 - `privacy/index.html` — Privacy Policy (`/privacy/`)
-- `style.css` — Midnight Sky-Slate × Urbaniac key-art palette (`#0F1726`, `#162133`, `#1E2D45`, `#FFD166`, `#7CC260`, `#56C2F0`), `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono`, WCAG AA/AAA contrast, GPU-composited transitions, and `prefers-reduced-motion` support
+- `style.css` — base layout and components, `Chakra Petch` + `Plus Jakarta Sans` + `JetBrains Mono`, WCAG AA/AAA contrast, GPU-composited transitions, and `prefers-reduced-motion` support
+- `theme.css` — theme layer loaded after `style.css`: Blueprint Ledger tokens (`#0E1A2E`, `#132340`, `#1B2F55`, `#6FC5DE`, `#7EA67B`), 2px radii, mono data styling, desktop layout pass (varied section rhythm, full-bleed specs strip, bento systems grid, 21:9 video band, staggered Discord embeds), plus motion-layer styles
+- `motion.js` — scroll progress bar, reveal-on-scroll (IntersectionObserver), level simulator (Lv 1–50 slider drives the stage tabs), live ledger ticker in the Discord preview, card spotlight, and offscreen video pausing; all gated by `prefers-reduced-motion`
 - `script.js` — accessible mobile drawer (`<= 900px`), interruptible 5-stage city progression tabs with progressive SVG skyline and GPU `scaleX` progress rail, interactive Discord embed switcher (`Market` / `Crafting` / `Crew` / `Activity`), scroll-spy navigation indicator, and dynamic footer year
 - `assets/title-logo.webp` — optimized pixel-art Urbaniac wordmark logo (`360×120` WebP)
 - `assets/activity-preview.mp4` — 9-second visual Discord Activity showcase video

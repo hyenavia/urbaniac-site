@@ -1,0 +1,350 @@
+/* ============================================================
+   Urbaniac — theme layer
+   Dimuat SETELAH style.css. Isinya cuma override: token, beberapa
+   komponen, dan pass layout desktop. Tidak ada markup/JS di sini.
+
+   1. Token (Blueprint Ledger)
+   2. Override komponen
+   3. Pass layout >= 1025px
+   4. Layer motion (progress bar, reveal, level simulator, spotlight)
+   ============================================================ */
+
+/* ---------- 1. Token: Blueprint Ledger ---------- */
+:root {
+  --paper: #0E1A2E;
+  --surface: #132340;
+  --navy: #1B2F55;
+
+  --ink: #E6F0FF;
+  --ink-dark: #0E1A2E;
+  --muted: #9AB2D6;
+  --on-navy-muted: #B9CDE8;
+
+  --line: rgba(111, 197, 222, 0.20);
+  --line-strong: rgba(111, 197, 222, 0.38);
+
+  --brand-gold: #6FC5DE;
+  --brand-gold-hover: #8FD4E8;
+  --brand-green: #7EA67B;
+  --brand-green-badge: #A3C79E;
+  --brand-green-bg: #16302A;
+  --brand-sky: #56C2F0;
+  --brand-orange: #D9A05B;
+  --brand-wood: #C6B69E;
+  --brand-coral: #C4756B;
+  --brand-pink: #C4756B;
+
+  --radius-sm: 2px;
+  --radius-md: 2px;
+}
+
+/* ---------- 2. Override komponen ---------- */
+.site-header {
+  background-color: rgba(14, 26, 46, 0.94);
+}
+
+/* grid blueprint, bukan titik */
+.hero {
+  background-image:
+    linear-gradient(rgba(111, 197, 222, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(111, 197, 222, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* data selalu mono + rata kolom */
+.market-row .mono,
+.embed-field-value,
+.specs-grid dd,
+.stage-metric dd,
+.embed-xp-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.specs-grid dt,
+.stage-tab-cap,
+.badge {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.specs-grid dt {
+  font-size: 12px;
+}
+
+.badge-mod {
+  border-color: rgba(111, 197, 222, 0.35);
+}
+
+.stage-tablist {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* ---------- 3. Pass layout (desktop) ---------- */
+@media (min-width: 1025px) {
+  /* ritme vertikal tidak rata per section */
+  #progression   { padding-block: 100px 72px; }
+  #showcase      { padding-block: 56px 104px; }
+  #systems       { padding-block: 112px 96px; }
+  #preview       { padding-block: 64px 88px; }
+  .start-section { padding-block: 120px 96px; }
+
+  /* header section: rasio beda, lead dibatasi, nomor section di kanan */
+  .section-head {
+    grid-template-columns: 1.45fr 1fr;
+    align-items: end;
+    position: relative;
+    padding-top: 8px;
+  }
+
+  .section-lead {
+    max-width: 42ch;
+  }
+
+  #progression .section-head::after,
+  #showcase .section-head::after,
+  #systems .section-head::after,
+  #preview .section-head::after,
+  #start .section-head::after {
+    position: absolute;
+    top: -18px;
+    right: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+  #progression .section-head::after { content: "02 — STAGES"; }
+  #showcase .section-head::after    { content: "03 — SHOWCASE"; }
+  #systems .section-head::after     { content: "04 — SYSTEMS"; }
+  #preview .section-head::after     { content: "05 — IN DISCORD"; }
+  #start .section-head::after       { content: "06 — START"; }
+
+  /* skala judul bertingkat */
+  #systems h2 { font-size: clamp(2.4rem, 3.6vw, 3.1rem); }
+  #showcase h2 { font-size: clamp(2rem, 2.7vw, 2.5rem); }
+
+  /* specs band jadi strip full-bleed */
+  .specs-band {
+    padding-block: 0;
+  }
+  .specs-band .container {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+  }
+  .specs-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .spec-item {
+    padding: 26px 32px;
+    border-right: 1px solid var(--line);
+  }
+  .spec-item:last-child { border-right: 0; }
+  .specs-grid dt {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--brand-gold);
+    margin-bottom: 6px;
+  }
+  .specs-grid dd {
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  /* hero: teks asimetris, key art lebih tinggi dengan crop tetap */
+  .hero-head {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: end;
+    gap: 48px;
+  }
+  .hero h1 { font-size: clamp(2.6rem, 3.9vw, 3.4rem); }
+  .hero-art { margin-top: 20px; }
+  .hero-art img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.4 / 1;
+    object-fit: cover;
+    object-position: center 45%;
+  }
+
+  /* peta 3D dapat porsi lebih besar */
+  .stage-panel {
+    grid-template-columns: 0.8fr 1.2fr;
+    min-height: 400px;
+  }
+
+  /* showcase: video band lebar di atas, 3 highlight sejajar di bawah */
+  .showcase-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .showcase-frame { width: 100%; }
+  .showcase-video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+  }
+  .showcase-highlights {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /* systems: bento 6 kolom */
+  .systems-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px;
+  }
+  .system-card-alt:nth-child(1) { grid-column: span 4; }
+  .system-card-alt:nth-child(1) h3 { font-size: 26px; }
+  .system-card-alt:nth-child(2) { grid-column: span 2; }
+  .system-card-alt:nth-child(3),
+  .system-card-alt:nth-child(4),
+  .system-card-alt:nth-child(5) { grid-column: span 2; }
+  .system-card-alt:nth-child(6) {
+    grid-column: span 6;
+    padding-block: 30px;
+  }
+  .system-card-alt:nth-child(6) h3 { font-size: 22px; }
+
+  /* embed Discord: dua panel di-stagger */
+  .embeds-grid {
+    grid-template-columns: 1.08fr 0.92fr;
+    align-items: start;
+  }
+  .embeds-grid > :nth-child(2) {
+    margin-top: 64px;
+  }
+
+  /* steps: langkah pertama lebih berat */
+  .steps {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    align-items: start;
+  }
+  .steps .step:first-child .step-num { font-size: 22px; }
+}
+
+/* ---------- 4. Layer motion ---------- */
+#scroll-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--brand-gold), var(--brand-sky));
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* hanya aktif kalau JS jalan (js-motion dipasang oleh motion.js) */
+.js-motion .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-motion .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* level simulator */
+.level-sim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.level-sim label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.level-sim input[type="range"] {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--brand-gold);
+  cursor: ew-resize;
+}
+.level-sim output {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  flex: 1 1 100%;
+  text-align: right;
+}
+@media (min-width: 721px) {
+  .level-sim output { flex: 0 0 auto; min-width: 27ch; }
+}
+
+/* spotlight kartu — pointer halus saja */
+@media (hover: hover) and (pointer: fine) {
+  .system-card-alt {
+    position: relative;
+    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+  .system-card-alt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(111, 197, 222, 0.13),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+    pointer-events: none;
+  }
+  .system-card-alt:hover::after { opacity: 1; }
+  .system-card-alt:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+  }
+}
+
+/* angka market berkedip halus saat berubah */
+.market-row .mono,
+#previewPill {
+  transition: color 260ms var(--ease-out);
+}
+.market-row .mono.is-tick { color: var(--brand-sky); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js-motion .reveal,
+  .js-motion .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .system-card-alt,
+  .system-card-alt:hover {
+    transform: none;
+    transition: none;
+  }
+  .system-card-alt::after { display: none; }
+  .market-row .mono,
+  #previewPill { transition: none; }
+}

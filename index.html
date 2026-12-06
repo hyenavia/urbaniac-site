@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -181,6 +182,12 @@
 
           <div class="stage-rail" aria-hidden="true">
             <div class="stage-rail-fill" id="stageRailFill"></div>
+          </div>
+
+          <div class="level-sim">
+            <label for="levelSim">City level</label>
+            <input id="levelSim" type="range" min="1" max="50" step="1" value="10" aria-label="Simulate city level, 1 to 50">
+            <output id="levelSimOut" for="levelSim">Lv 10 · Hamlet · 1.00x</output>
           </div>
 
           <div class="stage-panel" id="stage-panel" role="tabpanel" aria-labelledby="tab-kampung" tabindex="0">
@@ -556,5 +563,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="motion.js"></script>
 </body>
 </html>
